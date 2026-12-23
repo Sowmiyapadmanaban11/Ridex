@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><!--  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RideX — Taxi & Ride-Sharing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ========== AUTH OVERLAY ========== -->
+<div id="auth-overlay" class="overlay active">
+  <div class="auth-card">
+    <div class="auth-logo">🚖 <span>RideX</span></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form" class="auth-form">
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="login-email" placeholder="Email address"/>
+      </div>
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="login-password" placeholder="Password"/>
+      </div>
+      <button class="btn-primary full" onclick="handleLogin()">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </button>
+      <p class="auth-switch">Don't have an account? <a onclick="switchTab('signup')">Sign Up</a></p>
+    </div>
+
+    <!-- Signup Form -->
+    <div id="signup-form" class="auth-form hidden">
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="signup-name" placeholder="Full name"/>
+      </div>
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="signup-email" placeholder="Email address"/>
+      </div>
+      <div class="input-group">
+        <i class="fas fa-phone"></i>
+        <input type="tel" id="signup-phone" placeholder="Phone number"/>
+      </div>
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="signup-password" placeholder="Password"/>
+      </div>
+      <div class="role-select">
+        <label><input type="radio" name="role" value="user" checked/> <i class="fas fa-user-circle"></i> Passenger</label>
+        <label><input type="radio" name="role" value="driver"/> <i class="fas fa-car"></i> Driver</label>
+      </div>
+      <button class="btn-primary full" onclick="handleSignup()">
+        <i class="fas fa-user-plus"></i> Create Account
+      </button>
+    </div>
+
+    <div id="auth-msg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">🚖 <span>RideX</span></div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+        <i class="fas fa-th-large"></i><span>Dashboard</span>
+      </a>
+      <a class="nav-item" onclick="showPage('book')" data-page="book">
+        <i class="fas fa-map-marked-alt"></i><span>Book Ride</span>
+      </a>
+      <a class="nav-item" onclick="showPage('tracking')" data-page="tracking">
+        <i class="fas fa-satellite-dish"></i><span>Track Ride</span>
+      </a>
+      <a class="nav-item" onclick="showPage('history')" data-page="history">
+        <i class="fas fa-history"></i><span>Ride History</span>
+      </a>
+      <a class="nav-item" onclick="showPage('wallet')" data-page="wallet">
+        <i class="fas fa-wallet"></i><span>Wallet</span>
+      </a>
+      <a class="nav-item" onclick="showPage('profile')" data-page="profile">
+        <i class="fas fa-user-cog"></i><span>Profile</span>
+      </a>
+    </nav>
+    <button class="btn-logout" onclick="handleLogout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="toggleNotif()">
+        <i class="fas fa-bell"></i>
+        <span class="badge" id="notif-badge">3</span>
+      </div>
+      <div class="user-avatar" id="user-avatar-btn">
+        <i class="fas fa-user"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel hidden" id="notif-panel">
+    <div class="notif-header"><i class="fas fa-bell"></i> Notifications</div>
+    <div class="notif-item"><i class="fas fa-car text-yellow"></i> Driver assigned to your ride!</div>
+    <div class="notif-item"><i class="fas fa-check-circle text-green"></i> Ride completed successfully.</div>
+    <div class="notif-item"><i class="fas fa-star text-yellow"></i> Rate your last ride experience.</div>
+  </div>
+
+  <!-- PAGES CONTAINER -->
+  <main class="main-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="page-dashboard" class="page active">
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-sub">Good morning 👋</div>
+          <div class="welcome-name" id="welcome-name">Welcome back!</div>
+        </div>
+        <div class="welcome-icon">🚖</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#a855f7,#6366f1)">
+            <i class="fas fa-route"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-rides">0</div>
+            <div class="stat-label">Total Rides</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">
+            <i class="fas fa-rupee-sign"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-spent">₹0</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">
+            <i class="fas fa-star"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-rating">5.0</div>
+            <div class="stat-label">Avg Rating</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669)">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-km">0 km</div>
+            <div class="stat-label">Distance Covered</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="section-title"><i class="fas fa-bolt"></i> Quick Actions</div>
+        <div class="action-grid">
+          <div class="action-card" onclick="showPage('book')">
+            <i class="fas fa-plus-circle"></i>
+            <span>Book Ride</span>
+          </div>
+          <div class="action-card" onclick="showPage('tracking')">
+            <i class="fas fa-map-pin"></i>
+            <span>Track Ride</span>
+          </div>
+          <div class="action-card" onclick="showPage('history')">
+            <i class="fas fa-clock-rotate-left"></i>
+            <span>History</span>
+          </div>
+          <div class="action-card" onclick="showPage('wallet')">
+            <i class="fas fa-coins"></i>
+            <span>Wallet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="recent-rides">
+        <div class="section-title"><i class="fas fa-car-side"></i> Recent Rides</div>
+        <div id="recent-rides-list" class="rides-list">
+          <div class="empty-state"><i class="fas fa-road"></i><p>No rides yet. Book your first ride!</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BOOK RIDE ===== -->
+    <section id="page-book" class="page">
+      <div class="section-title"><i class="fas fa-map-marked-alt"></i> Book a Ride</div>
+      <div class="book-container">
+        <div class="book-form card">
+          <div class="input-group">
+            <i class="fas fa-map-marker-alt text-green"></i>
+            <input type="text" id="pickup" placeholder="Pickup location"/>
+          </div>
+          <div class="route-line"></div>
+          <div class="input-group">
+            <i class="fas fa-flag-checkered text-yellow"></i>
+            <input type="text" id="dropoff" placeholder="Drop-off location"/>
+          </div>
+
+          <div class="ride-types">
+            <div class="section-title small"><i class="fas fa-car"></i> Ride Type</div>
+            <div class="ride-type-grid">
+              <div class="ride-type-card active" onclick="selectRideType(this,'economy')" data-type="economy">
+                <i class="fas fa-car"></i>
+                <span>Economy</span>
+                <div class="ride-price">~₹80/km</div>
+              </div>
+              <div class="ride-type-card" onclick="selectRideType(this,'comfort')" data-type="comfort">
+                <i class="fas fa-car-side"></i>
+                <span>Comfort</span>
+                <div class="ride-price">~₹120/km</div>
+              </div>
+              <div class="ride-type-card" onclick="selectRideType(this,'premium')" data-type="premium">
+                <i class="fas fa-gem"></i>
+                <span>Premium</span>
+                <div class="ride-price">~₹200/km</div>
+              </div>
+              <div class="ride-type-card" onclick="selectRideType(this,'xl')" data-type="xl">
+                <i class="fas fa-van-shuttle"></i>
+                <span>XL</span>
+                <div class="ride-price">~₹150/km</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fare-estimate card-inner" id="fare-box" style="display:none">
+            <div class="fare-row"><span><i class="fas fa-road"></i> Distance</span><span id="est-distance">—</span></div>
+            <div class="fare-row"><span><i class="fas fa-clock"></i> ETA</span><span id="est-eta">—</span></div>
+            <div class="fare-row highlight"><span><i class="fas fa-rupee-sign"></i> Fare</span><span id="est-fare">—</span></div>
+          </div>
+
+          <div class="payment-row">
+            <i class="fas fa-credit-card"></i>
+            <select id="payment-method">
+              <option value="wallet">💳 Wallet</option>
+              <option value="upi">📱 UPI</option>
+              <option value="cash">💵 Cash</option>
+              <option value="card">🏦 Card</option>
+            </select>
+          </div>
+
+          <button class="btn-primary full" onclick="estimateFare()">
+            <i class="fas fa-calculator"></i> Estimate Fare
+          </button>
+          <button class="btn-accent full" id="book-btn" onclick="bookRide()" style="display:none">
+            <i class="fas fa-taxi"></i> Confirm Booking
+          </button>
+          <div id="book-msg" class="auth-msg"></div>
+        </div>
+
+        <div class="map-placeholder card">
+          <div class="map-mock">
+            <i class="fas fa-map"></i>
+            <p>Map Preview</p>
+            <div class="map-pin pickup-pin"><i class="fas fa-circle-dot"></i></div>
+            <div class="map-pin drop-pin"><i class="fas fa-location-dot"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRACKING ===== -->
+    <section id="page-tracking" class="page">
+      <div class="section-title"><i class="fas fa-satellite-dish"></i> Track Your Ride</div>
+      <div id="no-active-ride" class="empty-state">
+        <i class="fas fa-car-burst"></i>
+        <p>No active ride right now.</p>
+        <button class="btn-primary" onclick="showPage('book')">Book a Ride</button>
+      </div>
+      <div id="active-ride-tracker" class="hidden">
+        <div class="tracker-map card">
+          <div class="map-mock animated">
+            <i class="fas fa-map-location-dot"></i>
+            <div class="pulse-car"><i class="fas fa-taxi"></i></div>
+          </div>
+        </div>
+        <div class="tracker-details card">
+          <div class="tracker-status">
+            <div class="status-steps">
+              <div class="step done" id="step-1"><i class="fas fa-check"></i><span>Driver Assigned</span></div>
+              <div class="step-line"></div>
+              <div class="step active" id="step-2"><i class="fas fa-car"></i><span>Driver En Route</span></div>
+              <div class="step-line"></div>
+              <div class="step" id="step-3"><i class="fas fa-user-check"></i><span>Picked Up</span></div>
+              <div class="step-line"></div>
+              <div class="step" id="step-4"><i class="fas fa-flag-checkered"></i><span>Arrived</span></div>
+            </div>
+          </div>
+          <div class="driver-card">
+            <div class="driver-avatar"><i class="fas fa-user-tie"></i></div>
+            <div class="driver-info">
+              <div class="driver-name" id="track-driver-name">Rajesh K.</div>
+              <div class="driver-meta"><i class="fas fa-star text-yellow"></i> 4.8 · <i class="fas fa-car"></i> Swift Dzire · MH12AB1234</div>
+            </div>
+            <a class="call-btn" href="tel:+91999999999"><i class="fas fa-phone"></i></a>
+          </div>
+          <div class="tracker-eta">
+            <i class="fas fa-clock"></i> Arriving in <strong id="track-eta">5 min</strong>
+            <span class="live-dot"></span> Live
+          </div>
+          <button class="btn-danger full" onclick="cancelRide()">
+            <i class="fas fa-times-circle"></i> Cancel Ride
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RIDE HISTORY ===== -->
+    <section id="page-history" class="page">
+      <div class="section-title"><i class="fas fa-history"></i> Ride History</div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterHistory('all',this)">All</button>
+        <button class="filter-btn" onclick="filterHistory('completed',this)">Completed</button>
+        <button class="filter-btn" onclick="filterHistory('cancelled',this)">Cancelled</button>
+      </div>
+      <div id="history-list" class="rides-list">
+        <div class="empty-state"><i class="fas fa-inbox"></i><p>No ride history found.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== WALLET ===== -->
+    <section id="page-wallet" class="page">
+      <div class="section-title"><i class="fas fa-wallet"></i> My Wallet</div>
+      <div class="wallet-balance card">
+        <div class="balance-label"><i class="fas fa-coins"></i> Available Balance</div>
+        <div class="balance-amount">₹<span id="wallet-balance">500.00</span></div>
+        <div class="wallet-actions">
+          <button class="btn-primary" onclick="addMoney()"><i class="fas fa-plus"></i> Add Money</button>
+          <button class="btn-outline"><i class="fas fa-arrow-up"></i> Withdraw</button>
+        </div>
+      </div>
+      <div class="section-title mt"><i class="fas fa-receipt"></i> Transactions</div>
+      <div id="transactions-list" class="rides-list">
+        <div class="empty-state"><i class="fas fa-file-invoice"></i><p>No transactions yet.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== PROFILE ===== -->
+    <section id="page-profile" class="page">
+      <div class="section-title"><i class="fas fa-user-cog"></i> My Profile</div>
+      <div class="profile-card card">
+        <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+        <div class="profile-fields">
+          <div class="field-group">
+            <label><i class="fas fa-user"></i> Full Name</label>
+            <input type="text" id="profile-name" placeholder="Your name"/>
+          </div>
+          <div class="field-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="profile-email" placeholder="Email" readonly/>
+          </div>
+          <div class="field-group">
+            <label><i class="fas fa-phone"></i> Phone</label>
+            <input type="tel" id="profile-phone" placeholder="Phone number"/>
+          </div>
+          <button class="btn-primary" onclick="updateProfile()">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+          <div id="profile-msg" class="auth-msg"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- RATING MODAL -->
+<div class="modal-overlay hidden" id="rating-modal">
+  <div class="modal-card">
+    <div class="modal-title"><i class="fas fa-star"></i> Rate Your Ride</div>
+    <div class="stars" id="star-rating">
+      <i class="fas fa-star" onclick="setRating(1)"></i>
+      <i class="fas fa-star" onclick="setRating(2)"></i>
+      <i class="fas fa-star" onclick="setRating(3)"></i>
+      <i class="fas fa-star" onclick="setRating(4)"></i>
+      <i class="fas fa-star" onclick="setRating(5)"></i>
+    </div>
+    <textarea id="rating-comment" placeholder="Leave a comment (optional)..."></textarea>
+    <button class="btn-primary full" onclick="submitRating()"><i class="fas fa-paper-plane"></i> Submit Rating</button>
+    <button class="btn-outline full mt-sm" onclick="closeModal()">Skip</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
